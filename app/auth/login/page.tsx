@@ -41,7 +41,7 @@ export default function LoginPage() {
             <Wrench className="w-8 h-8" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Welcome Back</h1>
-          <p className="text-sm text-gray-500 mt-1">Log in to your HandyCanada account</p>
+          <p className="text-sm text-gray-500 mt-1">Log in to your TruePro account</p>
         </div>
 
         {error && (

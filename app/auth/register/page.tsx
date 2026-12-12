@@ -68,7 +68,7 @@ export default function RegisterPage() {
           <div className="inline-flex bg-blue-600 text-white p-3 rounded-2xl shadow-md mb-3">
             <Wrench className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Join HandyCanada 🇨🇦</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Join TruePro 🇨🇦</h1>
           <p className="text-sm text-gray-500 mt-1">100% Free during Beta • $0 Lead Fees</p>
         </div>
 
