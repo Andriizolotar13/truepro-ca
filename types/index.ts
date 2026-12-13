@@ -125,4 +125,6 @@ export const HANDYMAN_CATEGORIES = [
   'Exterior & Seasonal',
   'Carpentry & Trim',
   'Doors & Windows',
+  'Cleaning',
+
 ];
