@@ -10,6 +10,7 @@ import { MapPin, Clock, DollarSign, CheckCircle, ShieldCheck, Star, Calendar } f
 import { submitQuote, acceptQuote, completeJob, submitReview } from '@/app/actions';
 import { getProRatings } from '@/lib/ratings';
 import ProRatingLabel from '@/components/ProRatingLabel';
+import DeleteJob from '@/components/DeleteJob';
 
 interface JobDetailPageProps {
   params: Promise<{ id: string }>;
@@ -217,6 +218,8 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             )}
           </div>
         )}
+
+        {isClientOwner && job.status === 'open' && <DeleteJob jobId={job.id} />}
 
         {/* Complete job button for client */}
         {isClientOwner && job.status === 'in_progress' && (

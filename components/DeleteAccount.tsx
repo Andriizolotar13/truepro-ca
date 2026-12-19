@@ -3,19 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { removeUploadedFiles } from '@/lib/storage-files';
 
 const CONFIRM_WORD = 'DELETE';
-
-/** Groups public storage URLs into file paths per bucket. */
-function pathsByBucket(urls: (string | null | undefined)[]): Map<string, string[]> {
-  const groups = new Map<string, string[]>();
-  for (const url of new Set(urls)) {
-    const match = url?.match(/\/storage\/v1\/object\/public\/([^/]+)\/([^?]+)/);
-    if (!match) continue;
-    groups.set(match[1], [...(groups.get(match[1]) || []), decodeURIComponent(match[2])]);
-  }
-  return groups;
-}
 
 export default function DeleteAccount({ userId }: { userId: string }) {
   const router = useRouter();
@@ -46,14 +36,11 @@ export default function DeleteAccount({ userId }: { userId: string }) {
     }
 
     // The account is already gone: a leftover file must not look like a failed deletion.
-    const files = pathsByBucket([
+    await removeUploadedFiles(supabase, [
       profile?.avatar_url,
       ...(profile?.portfolio_urls || []),
       ...(jobs || []).flatMap((job) => [...(job.photo_urls || []), ...(job.media_urls || [])]),
     ]);
-    await Promise.allSettled(
-      [...files].map(([bucket, paths]) => supabase.storage.from(bucket).remove(paths))
-    );
 
     await supabase.auth.signOut({ scope: 'local' });
     router.push('/');

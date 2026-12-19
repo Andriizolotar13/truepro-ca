@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import { PROFILE_COLUMNS } from '@/lib/profile-columns';
 import DeleteAccount from '@/components/DeleteAccount';
+import DeleteJob from '@/components/DeleteJob';
 import { Profile, Job, Quote } from '@/types';
 import { Wrench, User, Briefcase, FileText, CheckCircle, MapPin, DollarSign, Edit3, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -299,6 +300,13 @@ export default function DashboardPage() {
                           View Quotes & Details
                         </a>
                       </div>
+
+                      {job.status === 'open' && (
+                        <DeleteJob
+                          jobId={job.id}
+                          onDeleted={() => setClientJobs((prev) => prev.filter((j) => j.id !== job.id))}
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
