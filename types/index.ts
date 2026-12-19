@@ -5,7 +5,6 @@ export interface Profile {
   role: UserRole;
   full_name: string;
   business_name?: string | null;
-  phone: string;
   city: string;
   province: string;
   bio?: string | null;

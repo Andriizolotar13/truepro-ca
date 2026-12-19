@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import { PROFILE_COLUMNS } from '@/lib/profile-columns';
 import { Profile, Job, Quote } from '@/types';
 import { Wrench, User, Briefcase, FileText, CheckCircle, MapPin, DollarSign, Edit3, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -20,6 +21,7 @@ export default function DashboardPage() {
   const [fullName, setFullName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [phone, setPhone] = useState('');
+  const [phoneLoaded, setPhoneLoaded] = useState(false);
   const [province, setProvince] = useState('');
   const [city, setCity] = useState('');
   const [hourlyRate, setHourlyRate] = useState('');
@@ -45,12 +47,13 @@ export default function DashboardPage() {
       }
       setUser(user);
 
-      let { data: prof } = await supabase
+      const { data: savedProfile } = await supabase
         .from('profiles')
-        .select('*')
+        .select(PROFILE_COLUMNS)
         .eq('id', user.id)
         .single();
 
+      let prof = savedProfile as Partial<Profile> | null;
       if (!prof) {
         const meta = user.user_metadata || {};
         const newProf = {
@@ -64,14 +67,16 @@ export default function DashboardPage() {
           categories: [],
           avatar_url: meta.avatar_url || '',
         };
-        await supabase.from('profiles').upsert(newProf);
+        await supabase.from('profiles').insert(newProf);
         prof = newProf;
       }
 
       setProfile(prof as Profile);
       setFullName(prof.full_name || '');
       setBusinessName(prof.business_name || '');
-      setPhone(prof.phone || '');
+      const { data: myPhone, error: phoneError } = await supabase.rpc('get_my_phone');
+      setPhone(myPhone || '');
+      setPhoneLoaded(!phoneError);
       setProvince(prof.province || '');
       setCity(prof.city || '');
       setHourlyRate(prof.hourly_rate_cad ? String(prof.hourly_rate_cad) : '');
@@ -82,14 +87,14 @@ export default function DashboardPage() {
       if (prof.role === 'client') {
         const { data: jobs } = await supabase
           .from('jobs')
-          .select('*, selected_pro:profiles!jobs_selected_pro_id_fkey(*)')
+          .select(`*, selected_pro:profiles!jobs_selected_pro_id_fkey(${PROFILE_COLUMNS})`)
           .eq('client_id', user.id)
           .order('created_at', { ascending: false });
         setClientJobs((jobs || []) as Job[]);
       } else if (prof.role === 'pro') {
         const { data: quotes } = await supabase
           .from('quotes')
-          .select('*, job:jobs!quotes_job_id_fkey(*, client:profiles!jobs_client_id_fkey(*))')
+          .select(`*, job:jobs!quotes_job_id_fkey(*, client:profiles!jobs_client_id_fkey(${PROFILE_COLUMNS}))`)
           .eq('pro_id', user.id)
           .order('created_at', { ascending: false });
         setProQuotes((quotes || []) as Quote[]);
@@ -181,7 +186,8 @@ export default function DashboardPage() {
         .update({
           full_name: fullName,
           business_name: businessName,
-          phone,
+          // Never overwrite the saved phone with a blank one that failed to load.
+          ...(phoneLoaded ? { phone } : {}),
           province,
           city,
           hourly_rate_cad: hourlyRate ? Number(hourlyRate) : null,

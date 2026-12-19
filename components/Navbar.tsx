@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { PlusCircle, User, LogOut, ShieldCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import type { Profile } from '@/types';
+import { PROFILE_COLUMNS } from '@/lib/profile-columns';
 import NotificationBell from './NotificationBell';
 import Logo from './Logo';
 import { redirect } from 'next/navigation';
@@ -11,11 +13,11 @@ export default async function Navbar() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  let profile = null;
+  let profile: Partial<Profile> | null = null;
   if (user) {
     const { data } = await supabase
       .from('profiles')
-      .select('*')
+      .select(PROFILE_COLUMNS)
       .eq('id', user.id)
       .single();
     profile = data;
@@ -29,7 +31,7 @@ export default async function Navbar() {
         city: meta.city || 'Toronto',
         province: meta.province || 'ON',
       };
-      await supabase.from('profiles').upsert(newProfile);
+      await supabase.from('profiles').insert(newProfile);
       profile = newProfile;
     }
   }

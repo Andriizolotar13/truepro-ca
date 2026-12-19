@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ShieldCheck, ArrowRight, Star, MapPin, CheckCircle, Clock, Sparkles, DollarSign } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import { PROFILE_COLUMNS } from '@/lib/profile-columns';
 import { Job, Profile } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -10,14 +11,14 @@ export default async function HomePage() {
 
   const { data: jobsData } = await supabase
     .from('jobs')
-    .select('*, client:profiles!jobs_client_id_fkey(*)')
+    .select(`*, client:profiles!jobs_client_id_fkey(${PROFILE_COLUMNS})`)
     .eq('status', 'open')
     .order('created_at', { ascending: false })
     .limit(6);
 
   const { data: prosData } = await supabase
     .from('profiles')
-    .select('*')
+    .select(PROFILE_COLUMNS)
     .eq('role', 'pro')
     .limit(4);
 

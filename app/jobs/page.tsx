@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { PROFILE_COLUMNS } from '@/lib/profile-columns';
 
 export const dynamic = 'force-dynamic';
 import { Job, HANDYMAN_CATEGORIES, CANADIAN_PROVINCES } from '@/types';
@@ -27,7 +28,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
 
   let query = supabase
     .from('jobs')
-    .select('*, client:profiles!jobs_client_id_fkey(*)')
+    .select(`*, client:profiles!jobs_client_id_fkey(${PROFILE_COLUMNS})`)
     .eq('status', 'open')
     .order('created_at', { ascending: false });
 

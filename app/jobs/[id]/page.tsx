@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
+import { PROFILE_COLUMNS } from '@/lib/profile-columns';
 import { notFound } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
@@ -41,14 +42,14 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
 
   let userProfile: Profile | null = null;
   if (user) {
-    const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+    const { data } = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', user.id).single();
     userProfile = data;
   }
 
   // Fetch job
   const { data: jobData, error: jobError } = await supabase
     .from('jobs')
-    .select('*, client:profiles!jobs_client_id_fkey(*), selected_pro:profiles!jobs_selected_pro_id_fkey(*)')
+    .select(`*, client:profiles!jobs_client_id_fkey(${PROFILE_COLUMNS}), selected_pro:profiles!jobs_selected_pro_id_fkey(${PROFILE_COLUMNS})`)
     .eq('id', id)
     .single();
 
@@ -61,7 +62,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   // Fetch quotes
   const { data: quotesData } = await supabase
     .from('quotes')
-    .select('*, pro:profiles!quotes_pro_id_fkey(*)')
+    .select(`*, pro:profiles!quotes_pro_id_fkey(${PROFILE_COLUMNS})`)
     .eq('job_id', id)
     .order('created_at', { ascending: false });
 
@@ -71,7 +72,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   // Fetch review if exists
   const { data: reviewData } = await supabase
     .from('reviews')
-    .select('*, client:profiles!reviews_client_id_fkey(*), pro:profiles!reviews_pro_id_fkey(*)')
+    .select(`*, client:profiles!reviews_client_id_fkey(${PROFILE_COLUMNS}), pro:profiles!reviews_pro_id_fkey(${PROFILE_COLUMNS})`)
     .eq('job_id', id)
     .single();
 
@@ -79,6 +80,11 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
 
   const isClientOwner = userProfile && userProfile.id === job.client_id;
   const isAssignedPro = userProfile && userProfile.id === job.selected_pro_id;
+  let contactPhone: string | null = null;
+  if (job.selected_pro_id && (isClientOwner || isAssignedPro)) {
+    const { data } = await supabase.rpc('get_job_contact_phone', { p_job_id: id });
+    contactPhone = data;
+  }
   const hasAlreadyQuoted = quotes.some((q) => q.pro_id === userProfile?.id);
 
   return (
@@ -204,9 +210,9 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
                 <p className="font-bold text-gray-900">{job.selected_pro.full_name}</p>
               </div>
             </div>
-            {isClientOwner && (
+            {contactPhone && (
               <div className="text-right text-xs text-emerald-800 font-medium">
-                Client Phone: {job.client?.phone}
+                {isClientOwner ? 'Pro' : 'Client'} Phone: {contactPhone}
               </div>
             )}
           </div>

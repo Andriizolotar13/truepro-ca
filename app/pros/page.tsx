@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
+import { PROFILE_COLUMNS } from '@/lib/profile-columns';
 import { Profile, HANDYMAN_CATEGORIES, CANADIAN_PROVINCES } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ export default async function ProsPage({ searchParams }: ProsPageProps) {
 
   let query = supabase
     .from('profiles')
-    .select('*')
+    .select(PROFILE_COLUMNS)
     .eq('role', 'pro')
     .order('created_at', { ascending: false });
 
