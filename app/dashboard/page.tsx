@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import { PROFILE_COLUMNS } from '@/lib/profile-columns';
+import DeleteAccount from '@/components/DeleteAccount';
 import { Profile, Job, Quote } from '@/types';
 import { Wrench, User, Briefcase, FileText, CheckCircle, MapPin, DollarSign, Edit3, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -535,6 +536,8 @@ export default function DashboardPage() {
               </button>
             </form>
           </div>
+
+          <DeleteAccount userId={user.id} />
         </div>
       </div>
     </div>
