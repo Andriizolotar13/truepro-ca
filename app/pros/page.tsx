@@ -1,10 +1,20 @@
+import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { Profile, HANDYMAN_CATEGORIES, CANADIAN_PROVINCES } from '@/types';
 
 export const dynamic = 'force-dynamic';
-import { Star, MapPin, Search, ShieldCheck } from 'lucide-react';
+import { MapPin, Search, ShieldCheck } from 'lucide-react';
 import { isVideoUrl } from '@/lib/media';
 import Link from 'next/link';
+import { getProRatings } from '@/lib/ratings';
+import ProRatingLabel from '@/components/ProRatingLabel';
+
+export const metadata: Metadata = {
+  title: 'Local Handymen & Trade Pros in the GTA',
+  description:
+    'Find local handymen for drywall, painting, flooring, plumbing and assembly in Toronto, Mississauga and across the GTA.',
+  alternates: { canonical: '/pros' },
+};
 
 interface ProsPageProps {
   searchParams: Promise<{
@@ -36,13 +46,14 @@ export default async function ProsPage({ searchParams }: ProsPageProps) {
 
   const { data: prosData } = await query;
   const pros = (prosData || []) as Profile[];
+  const ratings = await getProRatings(supabase, pros.map((pro) => pro.id));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold text-gray-900">Canadian Handyman Pros 🇨🇦</h1>
-          <p className="text-sm text-gray-500 mt-1">Verified home repair & maintenance specialists</p>
+          <p className="text-sm text-gray-500 mt-1">Local home repair & maintenance specialists</p>
         </div>
         <div className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs">
           <ShieldCheck className="w-4 h-4" /> Zero Commission on Hiring
@@ -129,10 +140,7 @@ export default async function ProsPage({ searchParams }: ProsPageProps) {
                     {pro.business_name && (
                       <p className="text-xs text-gray-500">{pro.business_name}</p>
                     )}
-                    <div className="flex items-center gap-1 text-xs text-amber-500 font-bold mt-1">
-                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                      <span>4.9 (Verified Pro)</span>
-                    </div>
+                    <ProRatingLabel rating={ratings.get(pro.id)} />
                   </div>
                 </div>
 

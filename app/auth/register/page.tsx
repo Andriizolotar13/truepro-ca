@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { safeNextPath } from '@/lib/safe-next';
 import { Wrench, ArrowRight, Lock, Mail, User, Phone, MapPin, Briefcase } from 'lucide-react';
 import { CANADIAN_PROVINCES, CANADIAN_CITIES_MAP, HANDYMAN_CATEGORIES, UserRole } from '@/types';
 
@@ -21,7 +22,11 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const [confirmEmail, setConfirmEmail] = useState(false);
+
   const router = useRouter();
+  const nextPath = safeNextPath(useSearchParams().get('next'));
+  const loginHref = `/auth/login?next=${encodeURIComponent(nextPath)}`;
   const supabase = createClient();
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -29,7 +34,7 @@ export default function RegisterPage() {
     setLoading(true);
     setError(null);
 
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -49,8 +54,12 @@ export default function RegisterPage() {
     if (signUpError) {
       setError(signUpError.message);
       setLoading(false);
+    } else if (!data.session) {
+      // Email confirmation is on: there is no session until the link is opened.
+      setConfirmEmail(true);
+      setLoading(false);
     } else {
-      router.push('/dashboard');
+      router.push(nextPath);
       router.refresh();
     }
   };
@@ -60,6 +69,23 @@ export default function RegisterPage() {
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
     );
   };
+
+  if (confirmEmail) {
+    return (
+      <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-8 text-center space-y-4">
+          <h1 className="text-2xl font-bold text-gray-900">Check your email</h1>
+          <p className="text-sm text-gray-600">
+            Open the link we sent to {email}, then come back to this browser and log in.
+            {nextPath === '/jobs/new' && ' Your project is saved here and ready to publish.'}
+          </p>
+          <Link href={loginHref} className="inline-block text-blue-600 font-semibold hover:underline">
+            Log in
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
@@ -298,7 +324,7 @@ export default function RegisterPage() {
 
         <p className="text-center text-sm text-gray-500 mt-6">
           Already have an account?{' '}
-          <Link href="/auth/login" className="text-blue-600 font-semibold hover:underline">
+          <Link href={loginHref} className="text-blue-600 font-semibold hover:underline">
             Log in
           </Link>
         </p>

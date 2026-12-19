@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 
@@ -6,9 +7,28 @@ import { Job, Quote, Review, Profile } from '@/types';
 import { isVideoUrl } from '@/lib/media';
 import { MapPin, Clock, DollarSign, CheckCircle, ShieldCheck, Star, Calendar } from 'lucide-react';
 import { submitQuote, acceptQuote, completeJob, submitReview } from '@/app/actions';
+import { getProRatings } from '@/lib/ratings';
+import ProRatingLabel from '@/components/ProRatingLabel';
 
 interface JobDetailPageProps {
   params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: JobDetailPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: job } = await supabase
+    .from('jobs')
+    .select('title, category, city, province, description')
+    .eq('id', id)
+    .single();
+
+  if (!job) return { title: 'Job Not Found' };
+  return {
+    title: `${job.title} in ${job.city}, ${job.province}`,
+    description: `${job.category} job in ${job.city}: ${job.description}`.slice(0, 155),
+    alternates: { canonical: `/jobs/${id}` },
+  };
 }
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
@@ -46,6 +66,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
     .order('created_at', { ascending: false });
 
   const quotes = (quotesData || []) as Quote[];
+  const ratings = await getProRatings(supabase, quotes.map((quote) => quote.pro_id));
 
   // Fetch review if exists
   const { data: reviewData } = await supabase
@@ -215,7 +236,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
 
         {quotes.length === 0 ? (
           <div className="bg-white rounded-2xl p-8 text-center border border-gray-100 text-gray-500 text-sm">
-            No quotes submitted yet. Verified local pros will review and submit quotes soon.
+            No quotes submitted yet. Local pros can review this project and send quotes.
           </div>
         ) : (
           <div className="space-y-4">
@@ -236,9 +257,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
                       {quote.pro?.business_name && (
                         <p className="text-xs text-gray-500">{quote.pro.business_name}</p>
                       )}
-                      <p className="text-xs text-amber-500 font-semibold flex items-center gap-1 mt-0.5">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> 4.9 Rating
-                      </p>
+                      <ProRatingLabel rating={ratings.get(quote.pro_id)} />
                     </div>
                   </div>
 

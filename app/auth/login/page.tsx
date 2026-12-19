@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { safeNextPath } from '@/lib/safe-next';
 import { Wrench, ArrowRight, Lock, Mail } from 'lucide-react';
 
 export default function LoginPage() {
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const nextPath = safeNextPath(useSearchParams().get('next'));
   const supabase = createClient();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -28,7 +30,7 @@ export default function LoginPage() {
       setError(error.message);
       setLoading(false);
     } else {
-      router.push('/dashboard');
+      router.push(nextPath);
       router.refresh();
     }
   };
@@ -101,7 +103,7 @@ export default function LoginPage() {
 
         <p className="text-center text-sm text-gray-500 mt-6">
           Don&apos;t have an account?{' '}
-          <Link href="/auth/register" className="text-blue-600 font-semibold hover:underline">
+          <Link href={`/auth/register?next=${encodeURIComponent(nextPath)}`} className="text-blue-600 font-semibold hover:underline">
             Sign up free
           </Link>
         </p>

@@ -1,9 +1,16 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 import { Job, HANDYMAN_CATEGORIES, CANADIAN_PROVINCES } from '@/types';
 import { MapPin, Clock, Search, Filter } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Handyman Jobs in Toronto & the GTA',
+  description: 'Browse open home repair jobs across the GTA and send quotes with no lead fees.',
+  alternates: { canonical: '/jobs' },
+};
 
 interface JobsPageProps {
   searchParams: Promise<{

@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { createJob } from '@/app/actions';
 import { HANDYMAN_CATEGORIES, CANADIAN_PROVINCES, CANADIAN_CITIES_MAP } from '@/types';
 import {
@@ -12,6 +14,7 @@ import {
 import { ArrowRight, Upload, Film, Image as ImageIcon, X } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { createClient } from '@/lib/supabase/client';
+import { clearJobDraft, loadJobDraft, saveJobDraft, type JobDraft } from '@/lib/job-draft';
 
 export default function NewJobPage() {
   const [province, setProvince] = useState('ON');
@@ -22,7 +25,23 @@ export default function NewJobPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const supabase = createClient();
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [draft, setDraft] = useState<JobDraft | null>(null);
+
+  const router = useRouter();
+  const [supabase] = useState(createClient);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSignedIn(Boolean(session));
+      const saved = loadJobDraft();
+      if (!saved) return;
+      setDraft(saved);
+      if (saved.province) setProvince(saved.province);
+      if (saved.city) setCity(saved.city);
+      if (saved.budget_type) setBudgetType(saved.budget_type);
+    });
+  }, [supabase]);
 
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -87,14 +106,28 @@ export default function NewJobPage() {
     setError(null);
 
     const formData = new FormData(e.currentTarget);
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      saveJobDraft(formData);
+      router.push('/auth/register?next=/jobs/new');
+      return;
+    }
+
     mediaUrls.forEach((url) => {
       formData.append('media_urls', url);
       formData.append('photo_urls', url);
     });
 
     try {
+      clearJobDraft();
       await createJob(formData);
     } catch (err: any) {
+      // A successful createJob redirects, which Next.js can surface here as an error.
+      if (String(err?.digest).startsWith('NEXT_REDIRECT')) return;
+      saveJobDraft(formData);
       setError(err?.message || 'Failed to create job');
       setLoading(false);
     }
@@ -119,7 +152,13 @@ export default function NewJobPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        {signedIn && draft && (
+          <div className="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm p-4 rounded-xl">
+            Your project is saved. Check the details, add photos if you like, and publish.
+          </div>
+        )}
+
+        <form key={draft ? 'draft' : 'new'} onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
               Project Title
@@ -127,6 +166,7 @@ export default function NewJobPage() {
             <input
               type="text"
               name="title"
+              defaultValue={draft?.title}
               required
               placeholder="e.g. Repair drywall hole in hallway & paint"
               className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:bg-white"
@@ -140,6 +180,7 @@ export default function NewJobPage() {
               </label>
               <select
                 name="category"
+                defaultValue={draft?.category}
                 required
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:bg-white"
               >
@@ -157,6 +198,7 @@ export default function NewJobPage() {
               </label>
               <select
                 name="urgency"
+                defaultValue={draft?.urgency}
                 required
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:bg-white"
               >
@@ -173,6 +215,7 @@ export default function NewJobPage() {
             </label>
             <textarea
               name="description"
+              defaultValue={draft?.description}
               required
               rows={4}
               placeholder="Describe the scope of work, materials needed, and any specific details..."
@@ -228,6 +271,7 @@ export default function NewJobPage() {
               <input
                 type="text"
                 name="postal_prefix"
+                defaultValue={draft?.postal_prefix}
                 placeholder="e.g. L5B or M5V"
                 maxLength={3}
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm uppercase focus:ring-2 focus:ring-blue-600 focus:bg-white"
@@ -260,6 +304,7 @@ export default function NewJobPage() {
                 <input
                   type="number"
                   name="budget_cad"
+                  defaultValue={draft?.budget_cad}
                   required
                   placeholder="250"
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:bg-white"
@@ -276,6 +321,22 @@ export default function NewJobPage() {
             <p className="text-xs text-gray-500 mb-3">
               Supported formats: JPG, PNG, WEBP, MP4, MOV, WEBM. Showing clear photos or a quick walkthrough video helps pros give accurate quotes.
             </p>
+
+            {signedIn === false && (
+              <p className="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl p-4">
+                You can add photos after you sign up, before the project is published.{' '}
+                <Link
+                  href="/auth/login?next=/jobs/new"
+                  onClick={(e) => {
+                    const form = e.currentTarget.closest('form');
+                    if (form) saveJobDraft(new FormData(form));
+                  }}
+                  className="text-blue-600 font-semibold hover:underline"
+                >
+                  Already have an account?
+                </Link>
+              </p>
+            )}
 
             <div className="flex flex-wrap gap-4 items-center">
               {mediaUrls.map((url, index) => {
@@ -305,7 +366,7 @@ export default function NewJobPage() {
                 );
               })}
 
-              {mediaUrls.length < 6 && (
+              {signedIn && mediaUrls.length < 6 && (
                 <label className="w-28 h-28 border-2 border-dashed border-gray-300 hover:border-blue-600 rounded-xl flex flex-col items-center justify-center cursor-pointer bg-gray-50 text-gray-600 hover:text-blue-600 transition-all p-2 text-center">
                   <Upload className="w-5 h-5 mb-1" />
                   <span className="text-[11px] font-semibold">
@@ -332,7 +393,11 @@ export default function NewJobPage() {
             disabled={loading || uploading}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3.5 rounded-xl shadow-md shadow-blue-200 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            {loading ? 'Posting Project...' : 'Publish Project Free'}
+            {loading
+              ? 'Please wait...'
+              : signedIn === false
+                ? 'Continue: Create Free Account'
+                : 'Publish Project Free'}
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>

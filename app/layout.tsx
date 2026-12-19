@@ -2,15 +2,20 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { Suspense } from 'react';
 import './globals.css';
+import { SITE_URL } from '@/lib/site';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: "TruePro 🇨🇦 - GTA & Ontario's Trusted Home Services & Handyman Marketplace",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'TruePro | Find a Handyman in Toronto & the GTA',
+    template: '%s | TruePro',
+  },
   description:
-    'Connect with local verified handyman and trade pros across the Greater Toronto Area (GTA) and Ontario. 100% Free launch with $0 lead fees. Proudly Built in Ontario, Canada.',
+    'Connect with local handymen and trade pros across the Greater Toronto Area (GTA) and Ontario. 100% Free launch with $0 lead fees. Proudly Built in Ontario, Canada.',
 };
 
 export default function RootLayout({
