@@ -11,6 +11,7 @@ export default function UpdatePasswordPage() {
   const router = useRouter();
   const [supabase] = useState(createClient);
   const [status, setStatus] = useState<'checking' | 'ready' | 'invalid'>('checking');
+  const [tokenHash, setTokenHash] = useState<string | null>(null);
   const [accountEmail, setAccountEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -19,6 +20,15 @@ export default function UpdatePasswordPage() {
 
   useEffect(() => {
     async function checkLink() {
+      // Links from our email carry a token that works in any browser. It is used only when the
+      // form is sent, so mail scanners that open the link do not spend it.
+      const linkToken = new URLSearchParams(window.location.search).get('token_hash');
+      if (linkToken) {
+        setTokenHash(linkToken);
+        setStatus('ready');
+        return;
+      }
+
       const { error: linkError } = await supabase.auth.initialize();
       // A used link has its code removed from the address. If a code or an error is still there,
       // the link failed, and any session belongs to whoever was logged in before: do not use it.
@@ -44,6 +54,27 @@ export default function UpdatePasswordPage() {
     }
 
     setSaving(true);
+    if (tokenHash) {
+      const { data, error: tokenError } = await supabase.auth.verifyOtp({
+        type: 'recovery',
+        token_hash: tokenHash,
+      });
+      if (tokenError || !data.session) {
+        // A 4xx answer means the link itself is bad. Anything else may work on a second try.
+        const status = tokenError?.status ?? 0;
+        if (status >= 400 && status < 500 && status !== 429) {
+          setStatus('invalid');
+        } else {
+          setError('Something went wrong. Please wait a minute and try again.');
+        }
+        setSaving(false);
+        return;
+      }
+      // The token works once. If saving fails below, the next try uses the new session.
+      setTokenHash(null);
+      setAccountEmail(data.session.user.email || '');
+    }
+
     const { error: updateError } = await supabase.auth.updateUser({ password });
     if (updateError) {
       setError(updateError.message);
@@ -70,8 +101,7 @@ export default function UpdatePasswordPage() {
           <div className="text-center space-y-4">
             <h1 className="text-2xl font-bold text-gray-900">This link does not work</h1>
             <p className="text-sm text-gray-600">
-              It may be old, already used, or opened in a different browser from the one where you
-              asked for it. Request a new link and open it in the same browser.
+              It may be old or already used. Request a new link and open the newest email.
             </p>
             <Link
               href="/auth/forgot-password"
@@ -86,7 +116,7 @@ export default function UpdatePasswordPage() {
           <>
             <div className="text-center">
               <h1 className="text-2xl font-bold text-gray-900">Choose a new password</h1>
-              <p className="text-sm text-gray-500 mt-1">For {accountEmail}</p>
+              {accountEmail && <p className="text-sm text-gray-500 mt-1">For {accountEmail}</p>}
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (

@@ -40,8 +40,8 @@ export default function ForgotPasswordPage() {
 
         {sent ? (
           <p className="text-sm text-gray-600 text-center">
-            If {email} has a TruePro account, we sent a reset link to it. Open the link in this
-            same browser. Check your spam folder if you do not see it.
+            If {email} has a TruePro account, we sent a reset link to it. Check your spam folder
+            if you do not see it.
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
