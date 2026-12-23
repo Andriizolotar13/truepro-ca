@@ -118,6 +118,7 @@ export const HANDYMAN_CATEGORIES = [
   'General Handyman',
   'Drywall & Painting',
   'Flooring & Tile',
+  'Brick & Stone Masonry',
   'Minor Plumbing',
   'Minor Electrical',
   'Furniture Assembly',
