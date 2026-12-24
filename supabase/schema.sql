@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- TRUEPRO CANADA (GTA & Ontario MVP) - Supabase Schema & Setup Script
 -- Proudly Built in Ontario, Canada 🇨🇦
--- After this file, also run phone-privacy-1-prepare.sql, phone-privacy-2-lock.sql, delete-account.sql and delete-job.sql.
+-- After this file, also run phone-privacy-1-prepare.sql, phone-privacy-2-lock.sql, delete-account.sql, delete-job.sql and job-emails.sql.
 -- ==============================================================================
 
 -- 1. EXTENSIONS & TYPES
