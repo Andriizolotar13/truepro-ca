@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { safeNextPath } from '@/lib/safe-next';
+import { isValidEmail, suggestEmail } from '@/lib/email';
 import { Wrench, ArrowRight, Lock, Mail, User, Phone, MapPin, Briefcase } from 'lucide-react';
 import { CANADIAN_PROVINCES, CANADIAN_CITIES_MAP, HANDYMAN_CATEGORIES, UserRole } from '@/types';
 
@@ -22,6 +23,11 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const [emailChecked, setEmailChecked] = useState(false);
+  const [keptEmail, setKeptEmail] = useState<string | null>(null);
+  const emailInvalid = emailChecked && email !== '' && !isValidEmail(email);
+  const emailSuggestion = emailChecked && email !== keptEmail ? suggestEmail(email) : null;
+
   const [confirmEmail, setConfirmEmail] = useState(false);
 
   const router = useRouter();
@@ -31,6 +37,11 @@ export default function RegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setEmailChecked(true);
+    if (!isValidEmail(email) || (email !== keptEmail && suggestEmail(email))) {
+      document.getElementById('email')?.focus();
+      return;
+    }
     setLoading(true);
     setError(null);
 
@@ -274,7 +285,7 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+              <label htmlFor="email" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
                 Email Address
               </label>
               <div className="relative">
@@ -282,13 +293,52 @@ export default function RegisterPage() {
                   <Mail className="w-4 h-4" />
                 </span>
                 <input
+                  id="email"
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setEmailChecked(false);
+                  }}
+                  onBlur={() => setEmailChecked(true)}
+                  aria-invalid={emailInvalid}
+                  aria-describedby="email-help"
                   placeholder="you@example.com"
                   className="w-full pl-9 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:bg-white"
                 />
+              </div>
+              <div id="email-help" role="status" className="text-sm">
+                {emailInvalid && (
+                  <p className="mt-2 text-red-700">
+                    This email address doesn&apos;t look right. Please check it.
+                  </p>
+                )}
+                {emailSuggestion && (
+                  <div className="mt-2 text-gray-700">
+                    <p className="break-words">
+                      Did you mean <strong>{emailSuggestion}</strong>?
+                    </p>
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                      <button
+                        type="button"
+                        onClick={() => setEmail(emailSuggestion)}
+                        className="py-1 text-blue-600 font-semibold hover:underline"
+                      >
+                        Yes, fix it
+                      </button>
+                      {!emailInvalid && (
+                        <button
+                          type="button"
+                          onClick={() => setKeptEmail(email)}
+                          className="py-1 text-gray-600 font-semibold hover:underline"
+                        >
+                          No, keep mine
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

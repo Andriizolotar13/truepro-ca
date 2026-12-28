@@ -55,6 +55,21 @@ as $$
     and (coalesce(cardinality(p.categories), 0) = 0 or j.category = any(p.categories));
 $$;
 
+-- One malformed address makes Resend reject the whole batch, so those are skipped.
+-- Keep these rules the same as lib/email.ts.
+create or replace function private.is_sendable_email(email text)
+returns boolean
+language sql immutable set search_path = ''
+as $$
+  select coalesce(
+    length(email) <= 254
+    and length(split_part(email, '@', 1)) <= 64
+    and split_part(email, '@', 2) !~ '[^.]{64}'
+    and email ~* '^[a-z0-9_%+''-]+(\.[a-z0-9_%+''-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]*[a-z0-9])$'
+    and email !~* '[@.](example\.(com|net|org)|example|test|invalid|localhost)$',
+    false);
+$$;
+
 -- Plain text on purpose: a job title cannot add formatting or hidden links.
 create or replace function private.send_job_emails(j public.jobs, recipients uuid[], job_path text, max_emails integer)
 returns integer
@@ -103,7 +118,7 @@ begin
     join private.job_email_prefs prefs on prefs.user_id = au.id
     where au.id = any(recipients)
       and prefs.enabled
-      and au.email is not null
+      and private.is_sendable_email(au.email)
       and au.email_confirmed_at is not null
     limit max_emails
   ) u;
@@ -180,7 +195,7 @@ begin
     raise exception 'No TruePro account uses this email';
   end if;
   if private.send_job_emails(sample, array[target], '/jobs', 1) = 0 then
-    raise exception 'Not sent: this email is not confirmed, or job emails are turned off for it';
+    raise exception 'Not sent: this email is malformed or not confirmed, or job emails are turned off for it';
   end if;
   return 'Sent. Check the inbox and the spam folder.';
 end;
