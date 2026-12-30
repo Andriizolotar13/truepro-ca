@@ -29,7 +29,7 @@ create table if not exists private.job_email_log (
   sent_at timestamptz not null default now()
 );
 
--- Same city, or both in the GTA and Hamilton.
+-- Same city, or both in the GTA and Hamilton. Keep in step with the Ontario list in types/index.ts.
 create or replace function private.same_job_area(a_city text, a_province text, b_city text, b_province text)
 returns boolean
 language sql immutable set search_path = ''
@@ -41,7 +41,8 @@ as $$
       and b_city = any(gta.cities))
   )
   from (select array['Toronto', 'Mississauga', 'Brampton', 'Markham', 'Vaughan',
-    'Oakville', 'Richmond Hill', 'Burlington', 'Hamilton'] as cities) gta;
+    'Oakville', 'Richmond Hill', 'Burlington', 'Hamilton',
+    'Pickering', 'Ajax', 'Whitby', 'Oshawa'] as cities) gta;
 $$;
 
 create or replace function private.pros_for_job(j public.jobs)

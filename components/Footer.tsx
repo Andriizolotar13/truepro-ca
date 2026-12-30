@@ -46,7 +46,7 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold text-white mb-4 text-sm">GTA & Ontario Regions</h4>
             <p className="text-xs text-gray-400 leading-relaxed">
-              Serving Toronto, Mississauga, Brampton, Oakville, Vaughan, Markham, Richmond Hill, Milton, Etobicoke, North York, Scarborough, and surrounding Ontario communities.
+              Serving Toronto, Mississauga, Brampton, Oakville, Vaughan, Markham, Richmond Hill, Milton, Etobicoke, North York, Scarborough, Pickering, Ajax, Whitby, Oshawa, and surrounding Ontario communities.
             </p>
           </div>
         </div>
