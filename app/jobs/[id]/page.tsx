@@ -262,7 +262,11 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
                       {quote.pro?.full_name.charAt(0)}
                     </div>
                     <div>
-                      <h4 className="font-bold text-gray-900">{quote.pro?.full_name}</h4>
+                      <h4 className="font-bold text-gray-900">
+                        <a href={`/pros/${quote.pro_id}`} className="hover:text-blue-600 underline underline-offset-2">
+                          {quote.pro?.full_name}
+                        </a>
+                      </h4>
                       {quote.pro?.business_name && (
                         <p className="text-xs text-gray-500">{quote.pro.business_name}</p>
                       )}

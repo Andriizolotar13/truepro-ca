@@ -5,6 +5,7 @@ import { createBrowserClient } from '@supabase/ssr';
 import { PROFILE_COLUMNS } from '@/lib/profile-columns';
 import DeleteAccount from '@/components/DeleteAccount';
 import DeleteJob from '@/components/DeleteJob';
+import ShareProfile from '@/components/ShareProfile';
 import { Profile, Job, Quote } from '@/types';
 import { Wrench, User, Briefcase, FileText, CheckCircle, MapPin, DollarSign, Edit3, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -252,6 +253,8 @@ export default function DashboardPage() {
           </a>
         )}
       </div>
+
+      {role === 'pro' && user && <ShareProfile proId={user.id} />}
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

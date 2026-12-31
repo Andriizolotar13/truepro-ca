@@ -137,7 +137,11 @@ export default async function ProsPage({ searchParams }: ProsPageProps) {
                     )}
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-900 text-lg">{pro.full_name}</h3>
+                    <h3 className="font-bold text-gray-900 text-lg">
+                      <Link href={`/pros/${pro.id}`} className="hover:text-blue-600">
+                        {pro.full_name}
+                      </Link>
+                    </h3>
                     {pro.business_name && (
                       <p className="text-xs text-gray-500">{pro.business_name}</p>
                     )}
@@ -215,10 +219,10 @@ export default async function ProsPage({ searchParams }: ProsPageProps) {
                   </span>
                 </div>
                 <Link
-                  href="/jobs/new"
+                  href={`/pros/${pro.id}`}
                   className="bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all"
                 >
-                  Post Job for Pro
+                  View Profile
                 </Link>
               </div>
             </div>

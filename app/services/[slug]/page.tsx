@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, Check, MapPin } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { PROFILE_COLUMNS } from '@/lib/profile-columns';
+import { proDisplayName } from '@/lib/pro-profile';
 import { getProRatings } from '@/lib/ratings';
 import { getService, PRICES_CHECKED, SERVICES } from '@/lib/services';
 import ProRatingLabel from '@/components/ProRatingLabel';
@@ -167,7 +168,9 @@ export default async function ServicePage({ params }: ServicePageProps) {
             {pros.map((pro) => (
               <li key={pro.id} className="bg-white rounded-2xl border border-gray-200 p-5">
                 <h3 className="font-bold text-gray-900">
-                  {pro.business_name?.trim() || pro.full_name}
+                  <Link href={`/pros/${pro.id}`} className="hover:text-blue-600">
+                    {proDisplayName(pro)}
+                  </Link>
                 </h3>
                 <p className="flex items-center gap-1.5 text-sm text-gray-500 mt-1">
                   <MapPin className="w-4 h-4 text-blue-600" aria-hidden="true" />

@@ -190,7 +190,11 @@ export default async function HomePage() {
                 <div className="w-16 h-16 bg-blue-100 text-blue-600 font-bold text-2xl rounded-2xl flex items-center justify-center mb-4 shadow-inner">
                   {pro.full_name.charAt(0)}
                 </div>
-                <h3 className="font-bold text-gray-900 text-base">{pro.full_name}</h3>
+                <h3 className="font-bold text-gray-900 text-base">
+                  <Link href={`/pros/${pro.id}`} className="hover:text-blue-600">
+                    {pro.full_name}
+                  </Link>
+                </h3>
                 {pro.business_name && (
                   <p className="text-xs text-gray-500 mt-0.5">{pro.business_name}</p>
                 )}
