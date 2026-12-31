@@ -15,7 +15,7 @@ export default function Footer() {
               <span>True<span className="text-blue-400">Pro</span> 🇨🇦</span>
             </div>
             <p className="text-sm text-gray-400 max-w-sm">
-              Connecting Ontario homeowners with trusted local handyman and trade pros across the GTA. 100% free during our launch with $0 lead fees or hidden commissions.
+              Connecting Ontario homeowners with local handymen and trade pros across the GTA. 100% free during our launch with $0 lead fees or hidden commissions.
             </p>
             <p className="text-xs font-semibold text-blue-400">
               Proudly Built in Ontario, Canada 🇨🇦
@@ -38,6 +38,11 @@ export default function Footer() {
               <li>
                 <Link href="/jobs/new" className="hover:text-white transition-colors">
                   Post a Project
+                </Link>
+              </li>
+              <li>
+                <Link href="/services" className="hover:text-white transition-colors">
+                  Services &amp; Prices
                 </Link>
               </li>
             </ul>

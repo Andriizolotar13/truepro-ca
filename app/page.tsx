@@ -38,7 +38,7 @@ export default async function HomePage() {
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight max-w-4xl mx-auto leading-tight">
-            Trusted Local Handymen & Trade Pros Across the GTA
+            Local Handymen & Trade Pros Across the GTA
           </h1>
 
           <p className="text-lg sm:text-xl text-blue-100 max-w-2xl mx-auto leading-relaxed">

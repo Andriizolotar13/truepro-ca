@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { PROFILE_COLUMNS } from '@/lib/profile-columns';
+import { SERVICES } from '@/lib/services';
 
 export const dynamic = 'force-dynamic';
 import { Job, HANDYMAN_CATEGORIES, CANADIAN_PROVINCES } from '@/types';
@@ -47,6 +48,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
 
   const { data: jobsData } = await query;
   const jobs = (jobsData || []) as Job[];
+  const hasFilters = Boolean(params.category || params.province || params.city || params.urgency);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -134,7 +136,49 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
       </form>
 
       {/* Jobs Grid */}
-      {jobs.length === 0 ? (
+      {jobs.length === 0 && !hasFilters ? (
+        <div className="bg-white rounded-2xl p-8 sm:p-10 border border-gray-100 shadow-sm">
+          <h2 className="text-xl font-bold text-gray-900">New jobs will appear here</h2>
+          <p className="text-gray-600 mt-2 max-w-2xl leading-relaxed">
+            TruePro is new in the GTA, and there are no open jobs right now.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+            <div>
+              <h3 className="font-bold text-gray-900">For homeowners</h3>
+              <p className="text-gray-600 mt-2 leading-relaxed">
+                Describe your repair, add photos and choose your city. Local pros can send you
+                quotes, and you decide who to hire. Posting is free.
+              </p>
+              <Link href="/jobs/new" className="inline-block mt-3 text-blue-600 font-semibold hover:underline">
+                Post a job
+              </Link>
+            </div>
+            <div>
+              <h3 className="font-bold text-gray-900">For pros</h3>
+              <p className="text-gray-600 mt-2 leading-relaxed">
+                Create a free profile with your trade, city and photos of your work. We email you
+                when a matching job is posted near you. There are no lead fees right now.
+              </p>
+              <Link href="/auth/register" className="inline-block mt-3 text-blue-600 font-semibold hover:underline">
+                Create a pro profile
+              </Link>
+            </div>
+          </div>
+          <h3 className="font-bold text-gray-900 mt-8">Prices and tips by service</h3>
+          <ul className="flex flex-wrap gap-2 mt-3">
+            {SERVICES.map((service) => (
+              <li key={service.slug}>
+                <Link
+                  href={`/services/${service.slug}`}
+                  className="inline-block border border-gray-200 hover:border-blue-600 hover:text-blue-600 rounded-full px-4 py-2 text-sm text-gray-700 transition-colors"
+                >
+                  {service.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : jobs.length === 0 ? (
         <div className="bg-white rounded-2xl p-16 text-center border border-gray-100 shadow-sm">
           <p className="text-gray-500 text-base mb-2">No jobs found matching your filters.</p>
           <Link href="/jobs" className="text-blue-600 font-semibold text-sm hover:underline">

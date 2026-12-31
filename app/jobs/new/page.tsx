@@ -27,6 +27,8 @@ export default function NewJobPage() {
 
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [draft, setDraft] = useState<JobDraft | null>(null);
+  // Set when the visitor comes from a service page, e.g. /jobs/new?category=Cleaning
+  const [linkedCategory, setLinkedCategory] = useState<string | undefined>();
 
   const router = useRouter();
   const [supabase] = useState(createClient);
@@ -34,6 +36,8 @@ export default function NewJobPage() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSignedIn(Boolean(session));
+      const category = new URLSearchParams(window.location.search).get('category');
+      if (category && HANDYMAN_CATEGORIES.includes(category)) setLinkedCategory(category);
       const saved = loadJobDraft();
       if (!saved) return;
       setDraft(saved);
@@ -158,7 +162,7 @@ export default function NewJobPage() {
           </div>
         )}
 
-        <form key={draft ? 'draft' : 'new'} onSubmit={handleSubmit} className="space-y-6">
+        <form key={draft ? 'draft' : linkedCategory || 'new'} onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
               Project Title
@@ -180,7 +184,7 @@ export default function NewJobPage() {
               </label>
               <select
                 name="category"
-                defaultValue={draft?.category}
+                defaultValue={draft?.category ?? linkedCategory}
                 required
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:bg-white"
               >
